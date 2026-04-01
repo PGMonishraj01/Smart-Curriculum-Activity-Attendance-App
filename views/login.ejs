@@ -1,0 +1,39 @@
+<%- include("partials/header") %>
+
+<section class="hero card hero-auth">
+  <div class="hero-copy">
+    <p class="eyebrow">Welcome Back</p>
+    <h2>Run your academic workflow from one professional dashboard.</h2>
+    <p class="hero-text">
+      Track attendance, publish assignments, and manage student access with a cleaner, role-based experience.
+    </p>
+    <div class="hero-tags">
+      <span>Attendance</span>
+      <span>Assignments</span>
+      <span>User Management</span>
+    </div>
+  </div>
+  <div class="card auth-card auth-panel">
+    <h3>Login</h3>
+    <% if (error) { %>
+    <p class="error"><%= error %></p>
+    <% } %> <% if (success) { %>
+    <p class="success"><%= success %></p>
+    <% } %>
+    <form action="/login" method="POST" class="form-grid">
+      <label>Email</label>
+      <input type="email" name="email" placeholder="you@college.edu" required />
+
+      <label>Password</label>
+      <div class="password-wrap">
+        <input type="password" id="password" name="password" placeholder="Enter your password" required />
+        <button type="button" class="mini-btn" data-toggle-password="password">Show</button>
+      </div>
+
+      <button type="submit" class="primary-btn">Sign In</button>
+    </form>
+    <a class="link" href="/forgot-password">Forgot Password?</a>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,44 @@
+<%- include("partials/header") %>
+
+<section class="hero card">
+  <div class="hero-copy">
+    <p class="eyebrow">Student Profile</p>
+    <h2>Your academic identity and class information.</h2>
+    <p class="hero-text">Use this view to verify your personal and class details as stored in the system.</p>
+  </div>
+</section>
+
+<section class="card profile-card">
+  <div class="profile-grid">
+    <div class="profile-item">
+      <span>ID</span>
+      <strong><%= profile.id %></strong>
+    </div>
+    <div class="profile-item">
+      <span>Name</span>
+      <strong><%= profile.name %></strong>
+    </div>
+    <div class="profile-item">
+      <span>Email</span>
+      <strong><%= profile.email %></strong>
+    </div>
+    <div class="profile-item">
+      <span>Role</span>
+      <strong><%= profile.role %></strong>
+    </div>
+    <div class="profile-item">
+      <span>Year</span>
+      <strong><%= profile.year %></strong>
+    </div>
+    <div class="profile-item">
+      <span>Department</span>
+      <strong><%= profile.department %></strong>
+    </div>
+    <div class="profile-item">
+      <span>Section</span>
+      <strong><%= profile.section %></strong>
+    </div>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

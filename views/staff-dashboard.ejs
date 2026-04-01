@@ -1,0 +1,219 @@
+<%- include("partials/header") %>
+
+<section class="hero card">
+  <div class="hero-copy">
+    <p class="eyebrow">Staff Workspace</p>
+    <h2>Run daily class operations with less friction.</h2>
+    <p class="hero-text">
+      <% if (activeAssignment) { %>
+      Your current class is <strong><%= activeAssignment.year %> Year - <%= activeAssignment.department %> - Section <%= activeAssignment.section %> - <%= activeAssignment.subject %></strong>.
+      <% } else { %>
+      No class assignment is linked to this staff account yet.
+      <% } %>
+    </p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-tile">
+      <span class="stat-label">Students</span>
+      <strong><%= students.length %></strong>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">Activities</span>
+      <strong><%= items.length %></strong>
+    </div>
+  </div>
+  <% if (error) { %>
+  <p class="message-banner error"><%= error %></p>
+  <% } %>
+  <% if (success) { %>
+  <p class="message-banner success"><%= success %></p>
+  <% } %>
+</section>
+
+<section class="card feature-card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Assignments</p>
+      <h3>Select Teaching Assignment</h3>
+    </div>
+    <p class="section-copy">Switch between the different year, department, section, and subject combinations assigned to you.</p>
+  </div>
+  <% if (assignments.length) { %>
+  <form action="/staff/dashboard" method="GET" class="toolbar-form">
+    <div>
+      <label>Assignment</label>
+      <select name="assignmentId" required>
+        <% assignments.forEach((assignment) => { %>
+        <option value="<%= assignment.id %>" <%= activeAssignment && assignment.id === activeAssignment.id ? "selected" : "" %>>
+          <%= assignment.year %> Year - <%= assignment.department %> - <%= assignment.section %> - <%= assignment.subject %>
+        </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="toolbar-actions">
+      <button type="submit" class="primary-btn">Open Assignment</button>
+    </div>
+  </form>
+  <% } else { %>
+  <p class="section-copy">No assignments found for this staff account. Ask the admin to add at least one assignment.</p>
+  <% } %>
+</section>
+
+<section class="grid-2">
+  <div class="card feature-card">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Attendance</p>
+        <h3>Take Attendance</h3>
+      </div>
+      <p class="section-copy">Choose a subject, mark who is present, and save the attendance for that period.</p>
+    </div>
+    <form action="/staff/attendance" method="POST" class="form-grid">
+      <input type="hidden" name="assignmentId" value="<%= activeAssignment ? activeAssignment.id : "" %>" />
+
+      <label>Subject</label>
+      <input type="text" value="<%= activeAssignment ? activeAssignment.subject : "" %>" readonly />
+
+      <label>Date</label>
+      <input type="date" name="attendanceDate" required />
+
+      <label>Students</label>
+      <div class="checkbox-list">
+        <% students.forEach((student) => { %>
+        <label class="checkbox-item">
+          <span class="checkbox-label-text"><%= student.name %></span>
+          <input type="checkbox" name="presentStudents" value="<%= student.id %>" />
+        </label>
+        <% }) %>
+      </div>
+      <button type="submit" class="primary-btn">Save Attendance</button>
+    </form>
+  </div>
+
+  <div class="card feature-card">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Activity Publisher</p>
+        <h3>Create Homework / Assignment</h3>
+      </div>
+      <p class="section-copy">Publish class work with a clear due date and structured task type.</p>
+    </div>
+    <form action="/staff/activity" method="POST" class="form-grid">
+      <input type="hidden" name="assignmentId" value="<%= activeAssignment ? activeAssignment.id : "" %>" />
+
+      <label>Subject</label>
+      <input type="text" value="<%= activeAssignment ? activeAssignment.subject : "" %>" readonly />
+
+      <label>Type</label>
+      <select name="type" required>
+        <option value="homework">Homework</option>
+        <option value="assignment">Assignment</option>
+      </select>
+
+      <label>Title</label>
+      <input type="text" name="title" required />
+
+      <label>Description</label>
+      <textarea name="description" rows="4" required></textarea>
+
+      <label>Due Date</label>
+      <input type="date" name="dueDate" required />
+
+      <button type="submit" class="primary-btn">Publish</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Published Work</p>
+      <h3>Published Activities</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Type</th>
+        <th>Title</th>
+        <th>Due Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!items.length) { %>
+      <tr>
+        <td colspan="4">No activities published yet.</td>
+      </tr>
+      <% } %>
+      <% items.forEach((item) => { %>
+      <tr>
+        <td><%= item.subject %></td>
+        <td><%= item.type %></td>
+        <td><%= item.title %></td>
+        <td><%= item.due_date.toISOString().slice(0,10) %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Submissions</p>
+      <h3>View Homework / Assignment Submission</h3>
+    </div>
+    <p class="section-copy">Each work item is listed by name. Open it to see the student-wise report.</p>
+  </div>
+
+  <% if (!activitySubmissions.length) { %>
+  <p class="section-copy">No homework or assignments are available for submission tracking yet.</p>
+  <% } %>
+
+  <% activitySubmissions.forEach((activity) => { %>
+  <details class="submission-card">
+    <summary class="submission-card__summary">
+      <div class="submission-card__header">
+        <div>
+          <h4><%= activity.title %></h4>
+          <p><strong><%= activity.subject %></strong> | <%= activity.type %> | Due <%= activity.due_date.toISOString().slice(0,10) %></p>
+        </div>
+        <span class="submission-card__toggle">View Report</span>
+      </div>
+    </summary>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Status</th>
+            <th>Work Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% activity.studentStatuses.forEach((entry) => { %>
+          <tr>
+            <td><%= entry.student.name %></td>
+            <td>
+              <span class="status-pill status-pill--<%= entry.status %>"><%= entry.status %></span>
+            </td>
+            <td>
+              <% if (entry.workLink) { %>
+              <a class="link" href="<%= entry.workLink %>" target="_blank" rel="noopener noreferrer">Open Submission</a>
+              <% } else { %>
+              Pending
+              <% } %>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <% }) %>
+</section>
+
+<%- include("partials/footer") %>

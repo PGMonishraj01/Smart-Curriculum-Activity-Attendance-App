@@ -1,0 +1,125 @@
+<%- include("partials/header") %>
+
+<section class="hero card">
+  <div class="hero-copy">
+    <p class="eyebrow">Edit User</p>
+    <h2>Update staff or student details.</h2>
+    <p class="hero-text">Modify account information, class mapping, and optionally set a new password.</p>
+  </div>
+  <% if (error) { %>
+  <p class="message-banner error"><%= error %></p>
+  <% } %>
+</section>
+
+<section class="card feature-card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Account Editor</p>
+      <h3><%= userToEdit.name %></h3>
+    </div>
+    <p class="section-copy">Leave the password blank if you want to keep the current one.</p>
+  </div>
+  <form action="/admin/users/<%= userToEdit.id %>/edit" method="POST" class="form-grid admin-user-form">
+    <label>Name</label>
+    <input type="text" name="name" value="<%= userToEdit.name %>" required />
+
+    <label>Email</label>
+    <input type="email" name="email" value="<%= userToEdit.email %>" required />
+
+    <label>New Password</label>
+    <input type="password" name="password" minlength="6" placeholder="Leave blank to keep current password" />
+
+    <label>Role</label>
+    <select name="role" id="editUserRole" data-role-toggle="edit-user-role-groups" required>
+      <option value="staff" <%= userToEdit.role === "staff" ? "selected" : "" %>>Staff</option>
+      <option value="student" <%= userToEdit.role === "student" ? "selected" : "" %>>Student</option>
+    </select>
+
+    <div id="edit-user-role-groups">
+      <div data-role-group="staff">
+        <div class="assignment-header">
+          <div>
+            <label>Staff Assignments</label>
+            <p class="section-copy">Add or remove class-and-subject mappings for this staff member.</p>
+          </div>
+          <button type="button" class="mini-btn" data-add-assignment data-target="edit-assignment-list">+</button>
+        </div>
+        <div id="edit-assignment-list" class="assignment-list">
+          <% if (staffAssignments.length) { %>
+          <% staffAssignments.forEach((assignment, index) => { %>
+          <div class="assignment-row" data-assignment-row>
+            <select name="assignmentYear" required>
+              <% allowedYears.forEach((year) => { %>
+              <option value="<%= year %>" <%= assignment.year === year ? "selected" : "" %>><%= year %></option>
+              <% }) %>
+            </select>
+            <select name="assignmentDepartment" required>
+              <% allowedDepartments.forEach((department) => { %>
+              <option value="<%= department %>" <%= assignment.department === department ? "selected" : "" %>><%= department %></option>
+              <% }) %>
+            </select>
+            <select name="assignmentSection" required>
+              <% allowedSections.forEach((section) => { %>
+              <option value="<%= section %>" <%= assignment.section === section ? "selected" : "" %>><%= section %></option>
+              <% }) %>
+            </select>
+            <input type="text" name="assignmentSubject" value="<%= assignment.subject %>" placeholder="Subject" required />
+            <button type="button" class="danger-btn assignment-remove <%= index === 0 ? "is-hidden" : "" %>" data-remove-assignment>Remove</button>
+          </div>
+          <% }) %>
+          <% } else { %>
+          <div class="assignment-row" data-assignment-row>
+            <select name="assignmentYear" required>
+              <% allowedYears.forEach((year) => { %>
+              <option value="<%= year %>" <%= userToEdit.year === year ? "selected" : "" %>><%= year %></option>
+              <% }) %>
+            </select>
+            <select name="assignmentDepartment" required>
+              <% allowedDepartments.forEach((department) => { %>
+              <option value="<%= department %>" <%= userToEdit.department === department ? "selected" : "" %>><%= department %></option>
+              <% }) %>
+            </select>
+            <select name="assignmentSection" required>
+              <% allowedSections.forEach((section) => { %>
+              <option value="<%= section %>" <%= userToEdit.section === section ? "selected" : "" %>><%= section %></option>
+              <% }) %>
+            </select>
+            <input type="text" name="assignmentSubject" value="<%= userToEdit.subject || "" %>" placeholder="Subject" required />
+            <button type="button" class="danger-btn assignment-remove is-hidden" data-remove-assignment>Remove</button>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div data-role-group="student">
+        <label>Year</label>
+        <select name="year">
+          <% allowedYears.forEach((year) => { %>
+          <option value="<%= year %>" <%= userToEdit.year === year ? "selected" : "" %>><%= year %></option>
+          <% }) %>
+        </select>
+
+        <label>Department</label>
+        <select name="department">
+          <% allowedDepartments.forEach((department) => { %>
+          <option value="<%= department %>" <%= userToEdit.department === department ? "selected" : "" %>><%= department %></option>
+          <% }) %>
+        </select>
+
+        <label>Section</label>
+        <select name="section">
+          <% allowedSections.forEach((section) => { %>
+          <option value="<%= section %>" <%= userToEdit.section === section ? "selected" : "" %>><%= section %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button type="submit" class="primary-btn">Save Changes</button>
+      <a class="secondary-btn" href="/admin/dashboard">Back To Dashboard</a>
+    </div>
+  </form>
+</section>
+
+<%- include("partials/footer") %>

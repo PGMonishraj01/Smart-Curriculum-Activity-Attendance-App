@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Curriculum System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="app-backdrop app-backdrop-one"></div>
+      <div class="app-backdrop app-backdrop-two"></div>
+      <header class="topbar">
+        <div class="brand-block">
+          <p class="eyebrow">Smart Curriculum Suite</p>
+          <h1>Activity, attendance, and class workflows in one place</h1>
+        </div>
+        <% if (user) { %>
+        <div class="nav-cluster">
+          <div class="user-pill">
+            <span class="user-pill__name"><%= user.name %></span>
+            <span class="user-pill__meta"><%= user.role %></span>
+          </div>
+          <nav class="topnav">
+            <% if (user.role === "staff") { %>
+            <a href="/staff/dashboard">Dashboard</a>
+            <% } %>
+            <% if (user.role === "student") { %>
+            <a href="/student/dashboard">Dashboard</a>
+            <a href="/student/profile">Profile</a>
+            <% } %>
+            <% if (user.role === "admin") { %>
+            <a href="/admin/dashboard">Dashboard</a>
+            <% } %>
+            <a href="/logout">Logout</a>
+          </nav>
+        </div>
+        <% } %>
+      </header>
+      <main class="container">

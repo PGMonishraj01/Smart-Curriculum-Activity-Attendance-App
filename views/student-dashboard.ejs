@@ -1,0 +1,173 @@
+<%- include("partials/header") %>
+
+<section class="hero card">
+  <div class="hero-copy">
+    <p class="eyebrow">Student Workspace</p>
+    <h2>Stay on top of attendance, assignments, and submissions.</h2>
+    <p class="hero-text">
+      You are enrolled in <strong><%= user.year %> Year - <%= user.department %> - Section <%= user.section %></strong>.
+    </p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-tile">
+      <span class="stat-label">Attendance</span>
+      <strong><%= percentage %>%</strong>
+    </div>
+    <a class="stat-tile stat-tile--action <%= workView === 'pending' ? 'is-active' : '' %>" href="/student/dashboard?workView=pending#work-board">
+      <span class="stat-label">Pending Work</span>
+      <strong><%= pendingActivities.length %></strong>
+    </a>
+    <a class="stat-tile stat-tile--action <%= workView === 'submitted' ? 'is-active' : '' %>" href="/student/dashboard?workView=submitted#work-board">
+      <span class="stat-label">Submitted Work</span>
+      <strong><%= submittedActivities.length %></strong>
+    </a>
+  </div>
+  <% if (error) { %>
+  <p class="message-banner error"><%= error %></p>
+  <% } %>
+  <% if (success) { %>
+  <p class="message-banner success"><%= success %></p>
+  <% } %>
+</section>
+
+<section class="grid-2">
+  <div class="card highlight metric-card">
+    <p class="eyebrow">Overview</p>
+    <h3>Attendance Percentage</h3>
+    <p class="big"><%= percentage %>%</p>
+    <p class="section-copy">Your recorded presence across all marked sessions.</p>
+  </div>
+
+  <div class="card metric-card">
+    <p class="eyebrow">Account</p>
+    <h3>Profile Quick Info</h3>
+    <div class="info-stack">
+      <p><strong>Name:</strong> <%= user.name %></p>
+      <p><strong>Email:</strong> <%= user.email %></p>
+    </div>
+    <a class="link" href="/student/profile">Open Full Profile</a>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Subject Attendance</p>
+      <h3>Attendance By Subject</h3>
+    </div>
+    <p class="section-copy">See how your attendance looks for each subject individually.</p>
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Present</th>
+        <th>Total</th>
+        <th>Percentage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!attendanceSummary.length) { %>
+      <tr>
+        <td colspan="4">No attendance has been recorded for your subjects yet.</td>
+      </tr>
+      <% } %>
+      <% attendanceSummary.forEach((entry) => { %>
+      <tr>
+        <td><%= entry.subject %></td>
+        <td><%= entry.presentCount %></td>
+        <td><%= entry.totalCount %></td>
+        <td><%= entry.percentage %>%</td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card" id="work-board">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Class Work</p>
+      <h3>Pending & Submitted Work</h3>
+    </div>
+    <p class="section-copy">Open each side to focus on what still needs action and what has already been turned in.</p>
+  </div>
+  <div class="work-board">
+    <div class="work-column <%= workView === 'pending' ? 'work-column--active' : '' %>">
+      <div class="work-column__header">
+        <div>
+          <p class="eyebrow">Pending</p>
+          <h4>Need To Submit</h4>
+        </div>
+        <span class="status-pill status-pill--pending"><%= pendingActivities.length %> Work</span>
+      </div>
+
+      <% if (!pendingActivities.length) { %>
+      <div class="empty-state">
+        <h4>No pending work</h4>
+        <p>Everything assigned to you has been submitted already.</p>
+      </div>
+      <% } %>
+
+      <% pendingActivities.forEach((activity) => { %>
+      <article class="work-item">
+        <div class="work-item__meta">
+          <span class="status-pill status-pill--pending">pending</span>
+          <span><%= activity.subject %> • <%= activity.type %></span>
+        </div>
+        <h4><%= activity.title %></h4>
+        <p><%= activity.description %></p>
+        <p class="work-item__due">Due on <strong><%= activity.due_date.toISOString().slice(0,10) %></strong></p>
+        <form action="/student/submit" method="POST" class="inline-form work-submit-form">
+          <input type="hidden" name="activityId" value="<%= activity.id %>" />
+          <input
+            type="url"
+            name="workLink"
+            placeholder="Paste drive/github link"
+            value="<%= activity.submission ? activity.submission.work_link : '' %>"
+            required
+          />
+          <button type="submit" class="mini-btn">Submit</button>
+        </form>
+      </article>
+      <% }) %>
+    </div>
+
+    <div class="work-column <%= workView === 'submitted' ? 'work-column--active' : '' %>">
+      <div class="work-column__header">
+        <div>
+          <p class="eyebrow">Submitted</p>
+          <h4>Completed Work</h4>
+        </div>
+        <span class="status-pill status-pill--submitted"><%= submittedActivities.length %> Work</span>
+      </div>
+
+      <% if (!submittedActivities.length) { %>
+      <div class="empty-state">
+        <h4>No submissions yet</h4>
+        <p>Your submitted homework and assignments will appear here.</p>
+      </div>
+      <% } %>
+
+      <% submittedActivities.forEach((activity) => { %>
+      <article class="work-item">
+        <div class="work-item__meta">
+          <span class="status-pill status-pill--submitted"><%= activity.submission.status %></span>
+          <span><%= activity.subject %> • <%= activity.type %></span>
+        </div>
+        <h4><%= activity.title %></h4>
+        <p><%= activity.description %></p>
+        <p class="work-item__due">Due on <strong><%= activity.due_date.toISOString().slice(0,10) %></strong></p>
+        <div class="info-stack">
+          <p><strong>Submitted Link:</strong> <a class="link" href="<%= activity.submission.work_link %>" target="_blank" rel="noreferrer">Open submission</a></p>
+          <p><strong>Last Updated:</strong> <%= activity.submission.submitted_at ? activity.submission.submitted_at.toISOString().slice(0,10) : "Just now" %></p>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include("partials/footer") %>
